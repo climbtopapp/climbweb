@@ -11,6 +11,11 @@
 
   <!-- CSS Stylesheet -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- Resource Preconnections for Faster Load Quicker Performance -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://gufxeylyqawfghswhuxc.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://gufxeylyqawfghswhuxc.supabase.co">
 </head>
 
 <body>
@@ -560,7 +565,7 @@
             </div>
             <button type="button" class="btn btn-primary" id="btn-save-profile-ig" style="padding: 10px 16px; font-size: 0.85rem; flex-shrink: 0; white-space: nowrap;">Save</button>
           </div>
-          <p class="input-hint" style="color: var(--primary-color); font-weight: bold; margin-top: 6px; font-size: 0.8rem;" id="hint-profile-ig-bonus">🎁 Save your Instagram handle to claim +50 FREE Steps!</p>
+          <p class="input-hint" style="color: var(--primary-color); font-weight: bold; margin-top: 6px; font-size: 0.8rem;" id="hint-profile-ig-bonus"><span class="badge" style="background: var(--primary-color); color: #000; font-weight: 800; font-size: 0.7rem; padding: 2px 6px; border-radius: 2px; margin-right: 6px;">+50 STEPS</span>Save your Instagram handle to claim bonus Steps.</p>
         </div>
 
         <!-- Starred Climbers Card -->
@@ -750,10 +755,10 @@
       </div>
 
       <div class="zoom-slider-container" style="display: flex; align-items: center; gap: 10px; margin: 15px 0;">
-        <span style="font-size: 0.9rem;">➖</span>
+        <svg class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="var(--text-muted)" aria-label="Zoom out"><path d="M2 7h12v2H2z"/></svg>
         <input type="range" id="modal-crop-zoom" min="1" max="3" step="0.01" value="1"
           style="flex: 1; cursor: pointer;">
-        <span style="font-size: 0.9rem;">➕</span>
+        <svg class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="var(--text-muted)" aria-label="Zoom in"><path d="M7 2h2v5h5v2H9v5H7V9H2V7h5z"/></svg>
       </div>
 
       <div style="display: flex; gap: 10px; margin-top: 20px;">
@@ -957,29 +962,29 @@
           <path d="M6 1h2v2H6zm3 3h2v2H9zm2 3h2v2h-2zm-8 1h2v2H3zm-2 3h2v2H1zm6 1h2v2H7zm3-2h2v2h-2z"/>
         </svg>
       </div>
-      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--primary-color);">STEPS</h3>
+      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--primary-color);">HOW STEPS WORK</h3>
       <p style="color: var(--text-main); font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px;">
-        You can spend your steps to gain access to new features and stars to use on other users.
+        Earn 1 Step per vote. Spend Steps to access Summit rankings, join clubs, reveal your 0–100 personal grade, and view Instagram handles.
       </p>
       <div class="card" style="padding: 12px; background: var(--bg-secondary); border: 2px solid var(--border-color); text-align: left; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
         <div style="display: flex; align-items: center; justify-content: space-between;">
           <div><strong style="color: var(--text-main);">Summit:</strong> <span style="color: var(--text-muted);">25 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="leaderboard" data-cost="25" style="padding: 4px 10px; font-size: 0.75rem;">Unlock</button>
+          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="leaderboard" data-cost="25" style="padding: 4px 10px; font-size: 0.75rem;">Enter</button>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between;">
           <div><strong style="color: var(--text-main);">Clubs:</strong> <span style="color: var(--text-muted);">10 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="clubs" data-cost="10" style="padding: 4px 10px; font-size: 0.75rem;">Unlock</button>
+          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="clubs" data-cost="10" style="padding: 4px 10px; font-size: 0.75rem;">Join</button>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between;">
           <div><strong style="color: var(--text-main);">Personal Grade:</strong> <span style="color: var(--text-muted);">75 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="grade" data-cost="75" style="padding: 4px 10px; font-size: 0.75rem;">Unlock</button>
+          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="grade" data-cost="75" style="padding: 4px 10px; font-size: 0.75rem;">Reveal</button>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between;">
           <div><strong style="color: var(--text-main);">Leaderboard Ranks:</strong> <span style="color: var(--text-muted);">250 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="ranks" data-cost="250" style="padding: 4px 10px; font-size: 0.75rem;">Unlock</button>
+          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="ranks" data-cost="250" style="padding: 4px 10px; font-size: 0.75rem;">View</button>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div><strong style="color: var(--text-main);">View User Instagram:</strong> <span style="color: var(--text-muted);">25 Steps</span></div>
+          <div><strong style="color: var(--text-main);">View Instagram:</strong> <span style="color: var(--text-muted);">25 Steps</span></div>
           <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold;">Per Profile</span>
         </div>
       </div>
@@ -995,16 +1000,16 @@
           <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
         </svg>
       </div>
-      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--primary-color);">UNLOCK INSTAGRAM</h3>
+      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--primary-color);">REVEAL INSTAGRAM</h3>
       <p id="ig-unlock-message" style="color: var(--text-main); font-size: 0.95rem; line-height: 1.5; margin-bottom: 12px;">
-        Unlock this user's Instagram profile for 25 Steps?
+        Spend 25 Steps to reveal this climber's Instagram handle.
       </p>
       <p id="ig-unlock-balance" style="color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-display); font-weight: bold; margin-bottom: 20px;">
         Your Steps: 0
       </p>
       <div style="display: flex; gap: 10px;">
         <button type="button" class="btn btn-secondary" id="btn-cancel-ig-unlock" style="flex: 1;">Cancel</button>
-        <button type="button" class="btn btn-primary" id="btn-confirm-ig-unlock" style="flex: 1;">Unlock (25 Steps)</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-ig-unlock" style="flex: 1;">Reveal Handle (25 Steps)</button>
       </div>
     </div>
   </div>
@@ -1017,7 +1022,7 @@
           <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
         </svg>
       </div>
-      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; color: var(--primary-color);">INSTAGRAM UNLOCKED</h3>
+      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; color: var(--primary-color);">HANDLE REVEALED</h3>
       <h4 id="ig-view-handle" style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 12px; color: var(--text-main);">@username</h4>
       <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4; margin-bottom: 20px;">
         Would you like to open their Instagram profile now?

@@ -1146,5 +1146,18 @@ BEGIN
 END;
 $$;
 
+-- ========================================================
+-- High-Performance Indexes for Rapid Loading & Querying
+-- ========================================================
+CREATE INDEX IF NOT EXISTS idx_votes_voter_created ON public.votes (voter_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_votes_winner_loser ON public.votes (winner_id, loser_id);
+CREATE INDEX IF NOT EXISTS idx_profiles_elo ON public.profiles (elo DESC);
+CREATE INDEX IF NOT EXISTS idx_profiles_matchup ON public.profiles (gender, state) WHERE avatar_url IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_club_members_lookup ON public.club_members (club_id, user_id);
+CREATE INDEX IF NOT EXISTS idx_club_members_user ON public.club_members (user_id);
+CREATE INDEX IF NOT EXISTS idx_blocks_lookup ON public.blocks (blocker_id, blocked_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON public.notifications (user_id, created_at DESC);
+
+
 
 

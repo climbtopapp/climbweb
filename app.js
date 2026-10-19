@@ -67,7 +67,7 @@ async function unlockFeature(featureId, cost) {
   if (!currentProfile || !currentUser) return false;
   const avail = getAvailableSteps(currentProfile);
   if (avail < cost) {
-    showToast(`Need ${cost} Steps to unlock. (You have ${avail} Steps)`, 'error');
+    showToast(`Need ${cost} Steps. (You have ${avail} Steps)`, 'error');
     return false;
   }
 
@@ -105,7 +105,7 @@ async function unlockInstagram(targetUserId, cost = 25) {
   if (!currentProfile || !currentUser) return null;
   const avail = getAvailableSteps(currentProfile);
   if (avail < cost) {
-    showToast(`Need ${cost} Steps to unlock Instagram. (You have ${avail} Steps)`, 'error');
+    showToast(`Need ${cost} Steps to reveal Instagram. (You have ${avail} Steps)`, 'error');
     return null;
   }
 
@@ -132,7 +132,7 @@ async function unlockInstagram(targetUserId, cost = 25) {
       if (typeof updateProfileUI === 'function') updateProfileUI();
       return (rpcRes.instagram_handle || '').replace(/^@/, '').trim();
     } else if (rpcErr && rpcErr.message && rpcErr.message.includes('Insufficient steps')) {
-      showToast('Need 25 Steps to unlock Instagram.', 'error');
+      showToast('Need 25 Steps to reveal Instagram.', 'error');
       return null;
     }
   } catch (rpcEx) {
@@ -168,7 +168,7 @@ async function unlockInstagram(targetUserId, cost = 25) {
 
     if (error) {
       console.error('Failed to sync unlockInstagram:', error);
-      showToast('Failed to unlock Instagram. Please try again.', 'error');
+      showToast('Failed to reveal Instagram. Please try again.', 'error');
       return null;
     }
 
@@ -186,7 +186,7 @@ async function unlockInstagram(targetUserId, cost = 25) {
     return (targetProfile?.instagram_handle || '').replace(/^@/, '').trim();
   } catch (err) {
     console.error('Failed to sync unlockInstagram:', err);
-    showToast('Failed to unlock Instagram. Please try again.', 'error');
+    showToast('Failed to reveal Instagram. Please try again.', 'error');
     return null;
   }
 }
@@ -221,9 +221,9 @@ async function saveInstagramHandle(rawHandle) {
     if (typeof updateProfileUI === 'function') updateProfileUI();
 
     if (awardedBonus) {
-      showToast('Instagram handle saved! +50 FREE Steps added! 🎉', 'success');
+      showToast('Instagram handle saved! +50 Steps added.', 'success');
     } else {
-      showToast('Instagram handle saved!', 'success');
+      showToast('Instagram handle saved.', 'success');
     }
     return true;
   } catch (err) {
@@ -375,28 +375,34 @@ async function fetchUserProfile() {
       userState = currentProfile.state || "Unknown State";
       userVotePreference = currentProfile.vote_preference || "everyone";
 
-      // Fetch club info
-      try {
-        const { data: clubData, error: clubError } = await supabaseClient.rpc('get_my_club');
-        if (!clubError && clubData) {
-          currentClubInfo = clubData.club;
-          currentClubMembers = clubData.members || [];
-        } else {
-          currentClubInfo = null;
-          currentClubMembers = [];
-        }
-      } catch (e) {
-        console.error('Error fetching club info', e);
-      }
-
-      // Go to main Mash screen
+      // Go to main Mash screen immediately for instant startup
       showScreen('mash');
-      try {
-        initNotifications();
-      } catch (e) {
-        console.warn('Error initializing notifications:', e);
-      }
       loadNextMatchup();
+
+      // Concurrently fetch club info & notifications in the background
+      Promise.allSettled([
+        (async () => {
+          try {
+            const { data: clubData, error: clubError } = await supabaseClient.rpc('get_my_club');
+            if (!clubError && clubData) {
+              currentClubInfo = clubData.club;
+              currentClubMembers = clubData.members || [];
+            } else {
+              currentClubInfo = null;
+              currentClubMembers = [];
+            }
+          } catch (e) {
+            console.error('Error fetching club info', e);
+          }
+        })(),
+        (async () => {
+          try {
+            initNotifications();
+          } catch (e) {
+            console.warn('Error initializing notifications:', e);
+          }
+        })()
+      ]).catch(e => console.warn('Background init warning:', e));
     }
   } catch (err) {
     console.error('Error loading profile:', err);
@@ -1025,10 +1031,10 @@ function setupEventListeners() {
           if (!isFeatureUnlocked('leaderboard')) {
             const avail = getAvailableSteps();
             if (avail < 25) {
-              showToast(`Need 25 Steps to unlock Summit. (You have ${avail} Steps)`, 'error');
+              showToast(`Need 25 Steps to access Summit. (You have ${avail} Steps)`, 'error');
               return;
             }
-            const confirmUnlock = window.confirm(`Unlock Summit (Leaderboard) for 25 Steps? (Your Steps: ${avail})`);
+            const confirmUnlock = window.confirm(`Access the Summit leaderboard for 25 Steps? (Your Steps: ${avail})`);
             if (!confirmUnlock) return;
             const success = await unlockFeature('leaderboard', 25);
             if (!success) return;
@@ -1037,10 +1043,10 @@ function setupEventListeners() {
           if (!isFeatureUnlocked('clubs')) {
             const avail = getAvailableSteps();
             if (avail < 10) {
-              showToast(`Need 10 Steps to unlock Clubs. (You have ${avail} Steps)`, 'error');
+              showToast(`Need 10 Steps to access Clubs. (You have ${avail} Steps)`, 'error');
               return;
             }
-            const confirmUnlock = window.confirm(`Unlock Clubs for 10 Steps? (Your Steps: ${avail})`);
+            const confirmUnlock = window.confirm(`Access Clubs for 10 Steps? (Your Steps: ${avail})`);
             if (!confirmUnlock) return;
             const success = await unlockFeature('clubs', 10);
             if (!success) return;
@@ -1066,8 +1072,6 @@ function setupEventListeners() {
   const btnCloseSettings = document.getElementById('btn-close-settings');
   const formSettings = document.getElementById('form-settings');
   
-
-  
   if (btnSettings) {
     btnSettings.addEventListener('click', () => {
       if (!currentProfile) return;
@@ -1085,10 +1089,10 @@ function setupEventListeners() {
       const igHint = document.getElementById('hint-ig-bonus');
       if (igHint) {
         if (currentProfile.claimed_ig_bonus) {
-          igHint.innerText = '✅ +50 FREE Steps claimed!';
+          igHint.innerText = '✓ +50 Steps claimed';
           igHint.style.color = 'var(--text-muted)';
         } else {
-          igHint.innerText = '🎁 Save your Instagram handle to claim +50 FREE Steps!';
+          igHint.innerHTML = '<span class="badge" style="background: var(--primary-color); color: #000; font-weight: 800; font-size: 0.7rem; padding: 2px 6px; border-radius: 2px; margin-right: 6px;">+50 STEPS</span>Save your Instagram handle to claim bonus Steps.';
           igHint.style.color = 'var(--primary-color)';
         }
       }
@@ -1553,10 +1557,10 @@ function setupEventListeners() {
       }
       const avail = getAvailableSteps();
       if (avail < 75) {
-        showToast(`Need 75 Steps to unlock Personal Grade. (You have ${avail} Steps)`, 'error');
+        showToast(`Need 75 Steps to reveal Personal Grade. (You have ${avail} Steps)`, 'error');
         return;
       }
-      const confirmUnlock = window.confirm(`Unlock Personal Grade for 75 Steps? (Your Steps: ${avail})`);
+      const confirmUnlock = window.confirm(`Reveal your rating on a 0–100 scale for 75 Steps? (Your Steps: ${avail})`);
       if (confirmUnlock) {
         await unlockFeature('grade', 75);
       }
@@ -1568,12 +1572,13 @@ function setupEventListeners() {
       const feat = btn.getAttribute('data-feature');
       const cost = parseInt(btn.getAttribute('data-cost') || '0', 10);
       if (isFeatureUnlocked(feat)) {
-        btn.innerText = '✓ Unlocked';
+        btn.innerText = 'Active';
         btn.className = 'btn btn-secondary btn-sm';
         btn.disabled = true;
         btn.style.opacity = '0.7';
       } else {
-        btn.innerText = `Unlock (${cost})`;
+        const action = feat === 'leaderboard' ? 'Enter' : feat === 'clubs' ? 'Join' : feat === 'grade' ? 'Reveal' : 'View';
+        btn.innerText = `${action} (${cost})`;
         btn.className = 'btn btn-primary btn-sm btn-explainer-unlock';
         btn.disabled = false;
         btn.style.opacity = '1';
@@ -1684,7 +1689,7 @@ function setupEventListeners() {
     const btnConfirm = document.getElementById('btn-confirm-ig-unlock');
 
     const avail = getAvailableSteps();
-    msg.innerText = "Unlock this user's Instagram profile for 25 Steps?";
+    msg.innerText = "Spend 25 Steps to reveal this climber's Instagram handle.";
     bal.innerText = `Your Steps: ${avail}`;
 
     if (avail < 25) {
@@ -1692,7 +1697,7 @@ function setupEventListeners() {
       btnConfirm.innerText = 'Need 25 Steps';
     } else {
       btnConfirm.disabled = false;
-      btnConfirm.innerText = 'Unlock (25 Steps)';
+      btnConfirm.innerText = 'Reveal Handle (25 Steps)';
     }
 
     modal.dataset.targetId = targetUser.id;
@@ -1849,6 +1854,95 @@ function checkRegistrationSubmittable() {
 
 // --- Mash Arena Game Functions ---
 let isLoadingMatchup = false;
+let prefetchedMatchup = null;
+let isPrefetching = false;
+
+async function fetchMatchupData() {
+  if (!currentUser) return null;
+  const activeScope = (typeof mashScope !== 'undefined' ? mashScope : (window.mashScope || 'global'));
+
+  let rpcName = 'get_matchup';
+  let rpcArgs = {
+    voter_id: currentUser.id,
+    pref: userVotePreference || 'everyone'
+  };
+
+  if (isMashClubMode && currentClubInfo) {
+    rpcName = 'get_matchup_club';
+    rpcArgs = {
+      voter_id: currentUser.id,
+      pref: userVotePreference || 'everyone',
+      filter_club_id: currentClubInfo.id
+    };
+  } else if (activeScope === 'region') {
+    const region = (currentProfile && currentProfile.state) ? currentProfile.state : userState;
+    if (region) {
+      rpcName = 'get_matchup_region';
+      rpcArgs = {
+        voter_id: currentUser.id,
+        pref: userVotePreference || 'everyone',
+        filter_state: region
+      };
+    }
+  }
+
+  let data = null;
+  let error = null;
+
+  if (activeScope === 'region') {
+    const res = await supabaseClient.rpc(rpcName, rpcArgs);
+    data = res.data;
+    error = res.error;
+    if (error) {
+      // Fallback query directly from profiles table for state match
+      const region = (currentProfile && currentProfile.state) ? currentProfile.state : userState;
+      let query = supabaseClient
+        .from('profiles')
+        .select('id, avatar_url, elo, first_name, instagram_handle')
+        .neq('id', currentUser.id)
+        .not('avatar_url', 'is', null)
+        .eq('state', region);
+      if (userVotePreference && userVotePreference !== 'everyone') {
+        query = query.eq('gender', userVotePreference);
+      }
+      const { data: fbData, error: fbError } = await query.limit(20);
+      if (!fbError && fbData && fbData.length >= 2) {
+        data = fbData.sort(() => 0.5 - Math.random()).slice(0, 2);
+        error = null;
+      }
+    }
+  } else {
+    const res = await supabaseClient.rpc(rpcName, rpcArgs);
+    data = res.data;
+    error = res.error;
+  }
+
+  if (error) throw error;
+  return data;
+}
+
+function prefetchNextMatchup() {
+  if (isPrefetching || prefetchedMatchup || !currentUser) return;
+  isPrefetching = true;
+  fetchMatchupData().then(data => {
+    if (data && data.length >= 2) {
+      prefetchedMatchup = data;
+      // Preload images into browser memory cache for instant rendering
+      if (data[0] && data[0].avatar_url) {
+        const i1 = new Image();
+        i1.src = data[0].avatar_url;
+      }
+      if (data[1] && data[1].avatar_url) {
+        const i2 = new Image();
+        i2.src = data[1].avatar_url;
+      }
+    }
+  }).catch(e => {
+    console.debug('Prefetch silent notice:', e);
+  }).finally(() => {
+    isPrefetching = false;
+  });
+}
 
 async function loadNextMatchup() {
   if (!currentUser) return;
@@ -1866,69 +1960,16 @@ async function loadNextMatchup() {
   const noMatchupsView = document.getElementById('view-no-matchups');
   if (noMatchupsView) noMatchupsView.classList.add('hidden');
 
-  // Show loaders
-  document.querySelectorAll('.card-loader').forEach(loader => loader.classList.remove('hidden'));
-
   try {
-    const activeScope = (typeof mashScope !== 'undefined' ? mashScope : (window.mashScope || 'global'));
-
-    let rpcName = 'get_matchup';
-    let rpcArgs = {
-      voter_id: currentUser.id,
-      pref: userVotePreference || 'everyone'
-    };
-
-    if (isMashClubMode && currentClubInfo) {
-      rpcName = 'get_matchup_club';
-      rpcArgs = {
-        voter_id: currentUser.id,
-        pref: userVotePreference || 'everyone',
-        filter_club_id: currentClubInfo.id
-      };
-    } else if (activeScope === 'region') {
-      const region = (currentProfile && currentProfile.state) ? currentProfile.state : userState;
-      if (region) {
-        rpcName = 'get_matchup_region';
-        rpcArgs = {
-          voter_id: currentUser.id,
-          pref: userVotePreference || 'everyone',
-          filter_state: region
-        };
-      }
-    }
-
     let data = null;
-    let error = null;
-
-    if (activeScope === 'region') {
-      const res = await supabaseClient.rpc(rpcName, rpcArgs);
-      data = res.data;
-      error = res.error;
-      if (error) {
-        // Fallback query directly from profiles table for state match
-        const region = (currentProfile && currentProfile.state) ? currentProfile.state : userState;
-        let query = supabaseClient
-          .from('profiles')
-          .select('id, avatar_url, elo, first_name, instagram_handle')
-          .neq('id', currentUser.id)
-          .not('avatar_url', 'is', null)
-          .eq('state', region);
-        if (userVotePreference && userVotePreference !== 'everyone') {
-          query = query.eq('gender', userVotePreference);
-        }
-        const { data: fbData, error: fbError } = await query.limit(20);
-        if (!fbError && fbData && fbData.length >= 2) {
-          data = fbData.sort(() => 0.5 - Math.random()).slice(0, 2);
-          error = null;
-        }
-      }
+    if (prefetchedMatchup && prefetchedMatchup.length >= 2) {
+      data = prefetchedMatchup;
+      prefetchedMatchup = null;
     } else {
-      const res = await supabaseClient.rpc(rpcName, rpcArgs);
-      data = res.data;
-      error = res.error;
+      // Show loaders only if network fetch is needed
+      document.querySelectorAll('.card-loader').forEach(loader => loader.classList.remove('hidden'));
+      data = await fetchMatchupData();
     }
-
-    if (error) throw error;
 
     if (!data || data.length < 2) {
       displayNoMatchups();
@@ -1976,14 +2017,18 @@ async function loadNextMatchup() {
     let loadedCount = 0;
     const hideLoaderIfReady = () => {
       loadedCount++;
-      if (loadedCount === 2) {
+      if (loadedCount >= 2) {
         document.querySelectorAll('.card-loader').forEach(loader => loader.classList.add('hidden'));
         const cardLeft = document.getElementById('card-left');
         const cardRight = document.getElementById('card-right');
-        cardLeft.classList.remove('fade-out');
-        cardRight.classList.remove('fade-out');
-        cardLeft.style.pointerEvents = 'auto';
-        cardRight.style.pointerEvents = 'auto';
+        if (cardLeft) {
+          cardLeft.classList.remove('fade-out');
+          cardLeft.style.pointerEvents = 'auto';
+        }
+        if (cardRight) {
+          cardRight.classList.remove('fade-out');
+          cardRight.style.pointerEvents = 'auto';
+        }
       }
     };
 
@@ -1992,13 +2037,13 @@ async function loadNextMatchup() {
 
     // Image error handlers
     imgLeft.onerror = () => {
-      document.querySelector('#card-left .card-loader').classList.add('hidden');
-      document.querySelector('#card-left .card-error').classList.remove('hidden');
+      document.querySelector('#card-left .card-loader')?.classList.add('hidden');
+      document.querySelector('#card-left .card-error')?.classList.remove('hidden');
       hideLoaderIfReady();
     };
     imgRight.onerror = () => {
-      document.querySelector('#card-right .card-loader').classList.add('hidden');
-      document.querySelector('#card-right .card-error').classList.remove('hidden');
+      document.querySelector('#card-right .card-loader')?.classList.add('hidden');
+      document.querySelector('#card-right .card-error')?.classList.remove('hidden');
       hideLoaderIfReady();
     };
 
@@ -2011,6 +2056,9 @@ async function loadNextMatchup() {
     // In case images are already cached
     if (imgLeft.complete) hideLoaderIfReady();
     if (imgRight.complete) hideLoaderIfReady();
+
+    // Prefetch next matchup in background for zero-latency swiping
+    prefetchNextMatchup();
 
   } catch (err) {
     console.error('Failed to load matchup:', err);
@@ -2057,35 +2105,36 @@ async function recordVote(side) {
     document.getElementById('card-right').style.borderColor = 'var(--success-color)';
   }
 
-  // Temporarily disable clicks
+  // Temporarily disable clicks on cards
   document.getElementById('card-left').style.pointerEvents = 'none';
   document.getElementById('card-right').style.pointerEvents = 'none';
 
-  try {
-    const { error } = await supabaseClient.rpc('cast_vote', {
-      winner_id: winnerId,
-      loser_id: loserId
-    });
+  // Haptic feedback on successful vote tap
+  if (navigator.vibrate) {
+    navigator.vibrate(15);
+  }
 
-    if (error) throw error;
+  if (currentProfile) {
+    currentProfile.votes_cast = (currentProfile.votes_cast || 0) + 1;
+    updateNavigationLocks();
+  }
 
-    // Haptic feedback on successful vote
-    if (navigator.vibrate) {
-      navigator.vibrate(15);
+  // Submit vote in background (non-blocking for instant responsiveness)
+  supabaseClient.rpc('cast_vote', {
+    winner_id: winnerId,
+    loser_id: loserId
+  }).then(({ error }) => {
+    if (error) {
+      console.error('Failed to submit vote:', error);
+      showToast('Could not register vote.', 'error');
     }
-
-    if (currentProfile) {
-      currentProfile.votes_cast = (currentProfile.votes_cast || 0) + 1;
-      updateNavigationLocks();
-    }
-
-    showToast('Vote registered!', 'success');
-
-  } catch (err) {
+  }).catch(err => {
     console.error('Failed to submit vote:', err);
     showToast('Could not register vote.', 'error');
-  } finally {
-    // Reset border color and click state immediately
+  });
+
+  // Fast visual transition into next matchup
+  setTimeout(() => {
     document.getElementById('card-left').style.borderColor = 'var(--border-color)';
     document.getElementById('card-right').style.borderColor = 'var(--border-color)';
     
@@ -2093,7 +2142,7 @@ async function recordVote(side) {
     document.getElementById('card-right').classList.add('fade-out');
 
     loadNextMatchup();
-  }
+  }, 120);
 }
 
 // --- Leaderboards Functions ---
@@ -2205,7 +2254,7 @@ async function loadLeaderboard() {
               const btnConfirm = document.getElementById('btn-confirm-ig-unlock');
 
               const avail = getAvailableSteps();
-              if (msg) msg.innerText = "Unlock this user's Instagram profile for 25 Steps?";
+              if (msg) msg.innerText = "Spend 25 Steps to reveal this climber's Instagram handle.";
               if (bal) {
                 bal.innerText = `Your Steps: ${avail}`;
                 bal.style.color = avail < 25 ? 'var(--error-color, #ff4d4f)' : 'var(--text-muted)';
@@ -2218,7 +2267,7 @@ async function loadLeaderboard() {
                   btnConfirm.classList.add('disabled');
                 } else {
                   btnConfirm.disabled = false;
-                  btnConfirm.innerText = 'Unlock (25 Steps)';
+                  btnConfirm.innerText = 'Reveal Handle (25 Steps)';
                   btnConfirm.classList.remove('disabled');
                 }
               }
@@ -2427,9 +2476,13 @@ async function loadStarredClimbersList() {
   if (unlockedIds.length === 0) {
     listContainer.innerHTML = `
       <div style="text-align: center; padding: 36px 12px; color: var(--text-muted);">
-        <div style="font-size: 2.2rem; margin-bottom: 8px;">⭐</div>
+        <div style="margin-bottom: 8px; display: flex; justify-content: center;">
+          <svg class="retro-icon" viewBox="0 0 16 16" width="36" height="36" fill="var(--primary-color)">
+            <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
+          </svg>
+        </div>
         <p style="font-weight: bold; margin-bottom: 6px; color: var(--text-main); font-size: 1rem;">No Starred Climbers Yet</p>
-        <p style="font-size: 0.85rem; line-height: 1.4; max-width: 280px; margin: 0 auto;">Star users on the Summit or in Matchups to unlock and view their Instagram profiles here anytime!</p>
+        <p style="font-size: 0.85rem; line-height: 1.4; max-width: 280px; margin: 0 auto;">Star climbers on the Summit or in Matchups to reveal and view their Instagram handles here anytime.</p>
       </div>`;
     return;
   }
@@ -2557,7 +2610,7 @@ function updateNavigationLocks() {
       if (label) {
         if (!summitUnlocked) {
           btn.classList.add('locked-nav');
-          label.innerText = '🔒 25 Steps';
+          label.innerText = '25 Steps';
         } else {
           btn.classList.remove('locked-nav');
           label.innerText = 'Summit';
@@ -2571,7 +2624,7 @@ function updateNavigationLocks() {
       if (label) {
         if (!clubsUnlocked) {
           btn.classList.add('locked-nav');
-          label.innerText = '🔒 10 Steps';
+          label.innerText = '10 Steps';
         } else {
           btn.classList.remove('locked-nav');
           label.innerText = 'Clubs';
