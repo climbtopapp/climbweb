@@ -376,13 +376,6 @@
           </div>
           <button class="tab-btn" id="btn-climb-club" style="padding: 8px 16px;">Club</button>
         </div>
-        <!-- Steps Counter Bar -->
-        <div id="mash-steps-bar" class="card" style="padding: 4px 12px; background: var(--bg-secondary); border: 2px solid var(--border-color); font-family: var(--font-display); font-weight: bold; font-size: 0.85rem; color: var(--primary-color); display: flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); cursor: pointer;" title="Your Steps balance. Tap to see what you can unlock!">
-          <svg class="retro-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" style="color: var(--primary-color);">
-            <path d="M6 1h2v2H6zm3 3h2v2H9zm2 3h2v2h-2zm-8 1h2v2H3zm-2 3h2v2H1zm6 1h2v2H7zm3-2h2v2h-2z"/>
-          </svg>
-          <span id="mash-steps-count">0 Steps</span>
-        </div>
       </header>
 
       <div class="mash-arena">
@@ -395,8 +388,10 @@
             </svg>
           </button>
           <button type="button" class="btn-ig-user disabled" id="btn-ig-left" title="View Instagram" style="top: 56px;">
-            <svg class="retro-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-              <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
+            <svg class="retro-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle>
             </svg>
           </button>
           <div class="image-wrapper">
@@ -424,8 +419,10 @@
             </svg>
           </button>
           <button type="button" class="btn-ig-user disabled" id="btn-ig-right" title="View Instagram" style="top: 56px;">
-            <svg class="retro-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-              <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
+            <svg class="retro-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle>
             </svg>
           </button>
           <div class="image-wrapper">
@@ -506,98 +503,158 @@
 
     </section>
 
-    <!-- Screen: Profile / Me -->
+    <!-- Screen: Profile / Me (Reworked Personal Grade, Rankings & Regional Insights behind $0.99 paywall) -->
     <section id="screen-profile" class="screen">
-      <div class="profile-card card" style="margin-top: 20px;">
-        <div class="profile-header-info">
-          <div class="profile-avatar-wrapper">
-            <img id="profile-avatar" src="" alt="My Photo" class="profile-large-avatar">
+      <div style="padding: 16px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 96px;">
+
+        <!-- Always-visible Top User Header & Settings button -->
+        <div class="card" style="padding: 14px; border: 3px solid var(--border-color); background-color: var(--bg-secondary); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+            <img id="profile-avatar" src="" alt="My Photo" style="width: 54px; height: 54px; object-fit: cover; border: 2px solid var(--border-color); background: var(--bg-primary); flex-shrink: 0;">
+            <div style="min-width: 0;">
+              <h3 id="profile-email-display" style="margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</h3>
+              <p id="profile-location-display" class="input-hint" style="margin: 2px 0 0 0; font-size: 0.8rem;">Region: --</p>
+            </div>
           </div>
-          <h3 id="profile-email-display">--</h3>
-          <p id="profile-location-display" class="input-hint">Region: --</p>
           <button id="btn-settings" class="btn btn-secondary btn-sm"
-            style="margin-top: 10px; width: auto; padding: 6px 16px; display: inline-flex; align-items: center; gap: 6px;"><svg
-              class="retro-icon" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-              <path
-                d="M7 1h2v2H7zm4 1.5l1.5 1.5-1.5 1.5-1.5-1.5zm2.5 4.5v2h-2V7zM11 11.5l1.5 1.5-1.5 1.5-1.5-1.5zM7 13h2v2H7zM3.5 11l-1.5 1.5 1.5 1.5 1.5-1.5zm-2.5-4h2v2H1zm2.5-3.5L2 5l1.5 1.5 1.5-1.5zm2.5 2.5h4v4H6z" />
-            </svg>Settings</button>
+            style="width: auto; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <svg class="retro-icon" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+              <path d="M7 1h2v2H7zm4 1.5l1.5 1.5-1.5 1.5-1.5-1.5zm2.5 4.5v2h-2V7zM11 11.5l1.5 1.5-1.5 1.5-1.5-1.5zM7 13h2v2H7zM3.5 11l-1.5 1.5 1.5 1.5 1.5-1.5zm-2.5-4h2v2H1zm2.5-3.5L2 5l1.5 1.5 1.5-1.5zm2.5 2.5h4v4H6z" />
+            </svg>
+            Settings
+          </button>
         </div>
 
-        <div class="stats-grid">
-          <div class="stat-box" id="stat-box-grade" style="cursor: pointer;" title="Cast 100 votes to see your Personal Grade">
-            <span class="stat-value" id="stat-elo" style="font-size: 1.1rem; line-height: 1.4;">--</span>
-            <span class="stat-label">Personal Grade</span>
+        <!-- Paywall View (Shown before $0.99 Personal Grade purchase) -->
+        <div id="profile-paywall-view" class="card" style="padding: 24px 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary); text-align: center;">
+          <div style="width: 56px; height: 56px; background: var(--primary-color); border: 3px solid var(--border-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto;">
+            <svg class="retro-icon" viewBox="0 0 16 16" width="24" height="24" fill="#000">
+              <path d="M4 6V4a4 4 0 1 1 8 0v2h1v8H3V6h1zm2 0h4V4a2 2 0 1 0-4 0v2z"/>
+            </svg>
           </div>
-          <div class="stat-box">
-            <span class="stat-value" id="stat-votes">0</span>
-            <span class="stat-label">Votes Cast</span>
-          </div>
-        </div>
+          <h2 style="font-family: var(--font-logo); font-size: 2.3rem; color: var(--primary-color); text-shadow: 2px 2px 0 #000; margin: 0 0 6px 0;">PERSONAL GRADE</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
+            Unlock your complete Climb Report — see your 0–100 grade, official rankings, and which regions vote you highest and lowest.
+          </p>
 
-        <div class="ranks-section">
-          <h3>Your Rankings</h3>
-          <div class="rank-item">
-            <span class="rank-item-label" style="display: inline-flex; align-items: center; gap: 6px;"><svg
-                class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
-                <path d="M6 1h4v1H6zm-2 1h8v1H4zm-2 2h12v1H2zm-1 2h14v4H1zm1 4h12v1H2zm2 1h8v1H4zm2 1h4v1H6z" />
-              </svg> Global Rank</span>
-            <span class="rank-item-val" id="rank-val-global">--</span>
-          </div>
-          <div class="rank-item">
-            <span class="rank-item-label" style="display: inline-flex; align-items: center; gap: 6px;"><svg
-                class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
-                <path d="M6 1h4v2H6zm-2 2h8v2H4zm-1 2h10v2H3zm0 2h10v2H3zm1 2h8v2H4zm2 2h4v2H6zm1 2h2v1H7z" />
-              </svg> Region Rank</span>
-            <span class="rank-item-val" id="rank-val-state">--</span>
-          </div>
-          <div class="rank-item">
-            <span class="rank-item-label" style="display: inline-flex; align-items: center; gap: 6px;"><svg
-                class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
-                <path d="M7 1h2v2H7zM6 3h4v2H6zM5 5h6v2H5zM4 7h8v2H4zM3 9h10v7H9v-4H7v4H3z" />
-              </svg> Club Rank</span>
-            <span class="rank-item-val" id="rank-val-club">--</span>
-          </div>
-        </div>
-
-        <!-- Instagram Handle Card -->
-        <div class="card" style="margin: 0 20px 15px 20px; padding: 14px; border: 2px solid var(--border-color); background-color: var(--bg-secondary); text-align: left;">
-          <label style="font-family: var(--font-display); font-weight: bold; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary-color); display: block; margin-bottom: 6px;">Instagram Handle</label>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <div style="display: flex; align-items: center; border: 2px solid var(--border-color); background-color: var(--bg-primary); border-radius: var(--radius-md); width: 100%;">
-              <span style="padding-left: 10px; font-family: var(--font-display); font-weight: bold; color: var(--primary-color); font-size: 1.05rem; user-select: none;">@</span>
-              <input type="text" id="input-profile-ig" placeholder="yourusername" autocomplete="off" style="width: 100%; padding: 10px 10px 10px 4px; border: none; background: transparent; color: var(--text-main); font-family: var(--font-body); font-size: 0.95rem; outline: none;">
-            </div>
-            <button type="button" class="btn btn-primary" id="btn-save-profile-ig" style="padding: 10px 16px; font-size: 0.85rem; flex-shrink: 0; white-space: nowrap;">Save</button>
-          </div>
-          <p class="input-hint" style="color: var(--primary-color); font-weight: bold; margin-top: 6px; font-size: 0.8rem;" id="hint-profile-ig-bonus"><span class="badge" style="background: var(--primary-color); color: #000; font-weight: 800; font-size: 0.7rem; padding: 2px 6px; border-radius: 2px; margin-right: 6px;">+50 STEPS</span>Save your Instagram handle to claim bonus Steps.</p>
-        </div>
-
-        <!-- Starred Climbers Card -->
-        <div class="card" style="margin: 0 20px 15px 20px; padding: 14px; border: 2px solid var(--border-color); background-color: var(--bg-secondary); text-align: left;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="width: 36px; height: 36px; background-color: var(--primary-color); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg class="retro-icon" viewBox="0 0 16 16" width="16" height="16" fill="#000">
-                  <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
-                </svg>
-              </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; text-align: left; margin-bottom: 18px;">
+            <div style="padding: 10px 12px; background: var(--bg-primary); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
               <div>
-                <div style="font-family: var(--font-display); font-weight: bold; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-main);">Starred Climbers</div>
-                <div id="starred-climbers-count" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 1px;">0 profiles unlocked</div>
+                <div style="font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; color: var(--text-main);">Personal Grade (0–100)</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Exact rating score based on head-to-head votes</div>
               </div>
+              <span style="padding: 4px 8px; border: 2px solid var(--border-color); background: var(--bg-secondary); font-family: var(--font-display); font-weight: 800; font-size: 0.75rem; color: var(--text-muted);">? / 100</span>
             </div>
-            <button type="button" class="btn btn-secondary" id="btn-view-starred" style="padding: 8px 16px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
-              View
-            </button>
+            <div style="padding: 10px 12px; background: var(--bg-primary); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div>
+                <div style="font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; color: var(--text-main);">Your Official Rankings</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Global, Regional, and Club leaderboard positions</div>
+              </div>
+              <span style="padding: 4px 8px; border: 2px solid var(--border-color); background: var(--bg-secondary); font-family: var(--font-display); font-weight: 800; font-size: 0.75rem; color: var(--text-muted);">#?</span>
+            </div>
+            <div style="padding: 10px 12px; background: var(--bg-primary); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+              <div>
+                <div style="font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; color: var(--text-main);">Regional Vote Insights</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">See which regions vote you most &amp; least highly</div>
+              </div>
+              <span style="padding: 4px 8px; border: 2px solid var(--border-color); background: var(--bg-secondary); font-family: var(--font-display); font-weight: 800; font-size: 0.75rem; color: var(--text-muted);">TOP/LOW</span>
+            </div>
           </div>
+
+          <div style="padding: 14px; background: var(--bg-primary); border: 2px solid var(--border-color); margin-bottom: 16px;">
+            <div style="font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; color: var(--accent-color); text-shadow: 2px 2px 0 #000;">$0.99</div>
+            <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-top: 2px;">One-time purchase on Climb iOS • Unlocks across Web &amp; iOS</div>
+          </div>
+
+          <a href="https://testflight.apple.com/join/APqbZqjx" target="_blank" class="btn btn-primary btn-block" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px;">
+            Unlock on Climb iOS ($0.99)
+          </a>
+          <button type="button" class="btn btn-secondary btn-block" id="btn-refresh-grade-access" style="font-size: 0.85rem;">
+            Already Purchased? Refresh Access
+          </button>
         </div>
 
-        <div style="padding: 0 20px 20px 20px;">
+        <!-- Unlocked Dashboard -->
+        <div id="profile-unlocked-dashboard" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+          <!-- Personal Grade Hero -->
+          <div class="card" style="padding: 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-family: var(--font-display); font-weight: 800; font-size: 0.85rem; color: var(--primary-color); letter-spacing: 1px; text-transform: uppercase;">Personal Grade</span>
+              <span style="font-family: var(--font-display); font-weight: 700; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Out of 100</span>
+            </div>
+            <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px;">
+              <div style="display: flex; align-items: baseline; gap: 6px;">
+                <span id="stat-elo" style="font-family: var(--font-display); font-size: 3.2rem; font-weight: 800; color: var(--text-main); line-height: 1; text-shadow: 3px 3px 0 var(--primary-color);">--</span>
+                <span style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--text-muted);">/ 100</span>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-family: var(--font-display); font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Win Rate</div>
+                <div id="profile-win-rate" style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--accent-color);">--</div>
+              </div>
+            </div>
+            <div style="width: 100%; height: 16px; background: var(--bg-primary); border: 2px solid var(--border-color); overflow: hidden;">
+              <div id="grade-progress-fill" style="height: 100%; width: 0%; background: var(--primary-color); transition: width 0.3s ease;"></div>
+            </div>
+          </div>
+
+          <!-- Your Rankings -->
+          <div class="card" style="padding: 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary);">
+            <h3 style="font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 10px 0; padding-bottom: 8px; border-bottom: 2px solid var(--border-color);">Your Rankings</h3>
+            <div class="rank-item" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.12);">
+              <span class="rank-item-label" style="display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem;">
+                <svg class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style="color: var(--accent-color);"><path d="M6 1h4v1H6zm-2 1h8v1H4zm-2 2h12v1H2zm-1 2h14v4H1zm1 4h12v1H2zm2 1h8v1H4zm2 1h4v1H6z" /></svg>
+                Global Rank
+              </span>
+              <span class="rank-item-val" id="rank-val-global" style="font-family: var(--font-display); font-weight: 800;">--</span>
+            </div>
+            <div class="rank-item" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.12);">
+              <span class="rank-item-label" style="display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem;">
+                <svg class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style="color: var(--accent-color);"><path d="M6 1h4v2H6zm-2 2h8v2H4zm-1 2h10v2H3zm0 2h10v2H3zm1 2h8v2H4zm2 2h4v2H6zm1 2h2v1H7z" /></svg>
+                Region Rank
+              </span>
+              <span class="rank-item-val" id="rank-val-state" style="font-family: var(--font-display); font-weight: 800;">--</span>
+            </div>
+            <div class="rank-item" style="display: flex; justify-content: space-between; padding: 8px 0 0 0;">
+              <span class="rank-item-label" style="display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem;">
+                <svg class="retro-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style="color: var(--accent-color);"><path d="M7 1h2v2H7zM6 3h4v2H6zM5 5h6v2H5zM4 7h8v2H4zM3 9h10v7H9v-4H7v4H3z" /></svg>
+                Club Rank
+              </span>
+              <span class="rank-item-val" id="rank-val-club" style="font-family: var(--font-display); font-weight: 800;">--</span>
+            </div>
+          </div>
+
+          <!-- Regional Vote Insights -->
+          <div class="card" style="padding: 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary);">
+            <h3 style="font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px 0;">Regional Vote Insights</h3>
+            <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px 0;">Which regions vote you most highly and least highly</p>
+
+            <div id="regional-highlights-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;"></div>
+            <div id="regional-breakdown-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+          </div>
+
+          <!-- Instagram Handle Card -->
+          <div class="card" style="padding: 16px; border: 3px solid var(--border-color); background-color: var(--bg-secondary); text-align: left;">
+            <label style="font-family: var(--font-display); font-weight: bold; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--primary-color); display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+              <svg class="retro-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <circle cx="12" cy="12" r="4.5"></circle>
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle>
+              </svg>
+              Instagram Handle
+            </label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <div style="display: flex; align-items: center; border: 2px solid var(--border-color); background-color: var(--bg-primary); border-radius: var(--radius-md); width: 100%;">
+                <span style="padding-left: 10px; font-family: var(--font-display); font-weight: bold; color: var(--primary-color); font-size: 1.05rem; user-select: none;">@</span>
+                <input type="text" id="input-profile-ig" placeholder="yourusername" autocomplete="off" style="width: 100%; padding: 10px 10px 10px 4px; border: none; background: transparent; color: var(--text-main); font-family: var(--font-body); font-size: 0.95rem; outline: none;">
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-save-profile-ig" style="padding: 10px 16px; font-size: 0.85rem; flex-shrink: 0; white-space: nowrap;">Save</button>
+            </div>
+          </div>
+
           <button class="btn btn-primary btn-block" id="btn-share-profile"
             style="display: flex; gap: 8px; justify-content: center; align-items: center;">
             <svg class="retro-icon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-              <path
-                d="M11 1a2 2 0 0 0-2 2c0 .113.015.222.04.327L4.76 5.867a2 2 0 1 0 0 4.266l4.28 2.54A2.015 2.015 0 1 0 11 11a2 2 0 0 0-1.28-.466l-4.28-2.54a2.008 2.008 0 0 0 0-.987l4.28-2.54A2 2 0 1 0 11 1z" />
+              <path d="M11 1a2 2 0 0 0-2 2c0 .113.015.222.04.327L4.76 5.867a2 2 0 1 0 0 4.266l4.28 2.54A2.015 2.015 0 1 0 11 11a2 2 0 0 0-1.28-.466l-4.28-2.54a2.008 2.008 0 0 0 0-.987l4.28-2.54A2 2 0 1 0 11 1z" />
             </svg>
             Share Profile
           </button>
@@ -692,6 +749,17 @@
           <label for="input-settings-name">First Name</label>
           <input type="text" id="input-settings-name" placeholder="Your first name" required
             style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 2px solid var(--border-color); background-color: var(--bg-primary); color: var(--text-main); font-family: var(--font-body); font-size: 0.95rem; outline: none; transition: var(--transition);">
+        </div>
+
+        <!-- Instagram Handle -->
+        <div class="input-group">
+          <label for="input-settings-ig">Instagram Handle</label>
+          <div style="display: flex; align-items: center; border: 2px solid var(--border-color); background-color: var(--bg-primary); border-radius: var(--radius-md);">
+            <span style="padding-left: 12px; font-family: var(--font-display); font-weight: bold; color: var(--primary-color);">@</span>
+            <input type="text" id="input-settings-ig" placeholder="yourusername" autocomplete="off"
+              style="width: 100%; padding: 12px 12px 12px 4px; border: none; background: transparent; color: var(--text-main); font-family: var(--font-body); font-size: 0.95rem; outline: none;">
+          </div>
+          <p class="input-hint" style="margin-top: 4px;">Optional: Let others view your Instagram from Climb.</p>
         </div>
 
         <!-- Gender (Disabled / Read Only) -->
@@ -962,75 +1030,17 @@
     </div>
   </div>
 
-  <!-- Steps Explainer Modal -->
-  <div id="steps-explainer-modal" class="modal-overlay hidden">
-    <div class="modal-content card" style="max-width: 380px; padding: 24px; text-align: center;">
-      <div style="color: var(--primary-color); margin-bottom: 8px; display: flex; justify-content: center;">
-        <svg class="retro-icon" viewBox="0 0 16 16" width="40" height="40" fill="currentColor">
-          <path d="M6 1h2v2H6zm3 3h2v2H9zm2 3h2v2h-2zm-8 1h2v2H3zm-2 3h2v2H1zm6 1h2v2H7zm3-2h2v2h-2z"/>
-        </svg>
-      </div>
-      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--primary-color);">HOW STEPS WORK</h3>
-      <p style="color: var(--text-main); font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px;">
-        Earn 1 Step per vote. Spend Steps to access Summit rankings, join clubs, reveal your 0–100 personal grade, and view Instagram handles.
-      </p>
-      <div class="card" style="padding: 12px; background: var(--bg-secondary); border: 2px solid var(--border-color); text-align: left; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div><strong style="color: var(--text-main);">Summit:</strong> <span style="color: var(--text-muted);">25 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="leaderboard" data-cost="25" style="padding: 4px 10px; font-size: 0.75rem;">Enter</button>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div><strong style="color: var(--text-main);">Clubs:</strong> <span style="color: var(--text-muted);">10 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="clubs" data-cost="10" style="padding: 4px 10px; font-size: 0.75rem;">Join</button>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div><strong style="color: var(--text-main);">Personal Grade:</strong> <span style="color: var(--text-muted);">75 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="grade" data-cost="75" style="padding: 4px 10px; font-size: 0.75rem;">Reveal</button>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div><strong style="color: var(--text-main);">Leaderboard Ranks:</strong> <span style="color: var(--text-muted);">250 Steps</span></div>
-          <button type="button" class="btn btn-primary btn-sm btn-explainer-unlock" data-feature="ranks" data-cost="250" style="padding: 4px 10px; font-size: 0.75rem;">View</button>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div><strong style="color: var(--text-main);">View Instagram:</strong> <span style="color: var(--text-muted);">25 Steps</span></div>
-          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: bold;">Per Profile</span>
-        </div>
-      </div>
-      <button type="button" class="btn btn-primary btn-block" id="btn-close-steps-explainer">Got It!</button>
-    </div>
-  </div>
-
-  <!-- Instagram Unlock Modal -->
-  <div id="ig-unlock-modal" class="modal-overlay hidden">
-    <div class="modal-content card" style="max-width: 360px; padding: 24px; text-align: center;">
-      <div style="color: var(--primary-color); margin-bottom: 8px; display: flex; justify-content: center;">
-        <svg class="retro-icon" viewBox="0 0 16 16" width="40" height="40" fill="currentColor">
-          <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
-        </svg>
-      </div>
-      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--primary-color);">REVEAL INSTAGRAM</h3>
-      <p id="ig-unlock-message" style="color: var(--text-main); font-size: 0.95rem; line-height: 1.5; margin-bottom: 12px;">
-        Spend 25 Steps to reveal this climber's Instagram handle.
-      </p>
-      <p id="ig-unlock-balance" style="color: var(--text-muted); font-size: 0.85rem; font-family: var(--font-display); font-weight: bold; margin-bottom: 20px;">
-        Your Steps: 0
-      </p>
-      <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn btn-secondary" id="btn-cancel-ig-unlock" style="flex: 1;">Cancel</button>
-        <button type="button" class="btn btn-primary" id="btn-confirm-ig-unlock" style="flex: 1;">Reveal Handle (25 Steps)</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Instagram View / Open Modal -->
   <div id="ig-view-modal" class="modal-overlay hidden">
     <div class="modal-content card" style="max-width: 360px; padding: 24px; text-align: center;">
       <div style="color: var(--primary-color); margin-bottom: 8px; display: flex; justify-content: center;">
-        <svg class="retro-icon" viewBox="0 0 16 16" width="40" height="40" fill="currentColor">
-          <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
+        <svg class="retro-icon" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle>
         </svg>
       </div>
-      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; color: var(--primary-color);">HANDLE REVEALED</h3>
+      <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; color: var(--primary-color);">INSTAGRAM</h3>
       <h4 id="ig-view-handle" style="font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 12px; color: var(--text-main);">@username</h4>
       <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4; margin-bottom: 20px;">
         Would you like to open their Instagram profile now?
@@ -1046,8 +1056,10 @@
   <div id="no-ig-modal" class="modal-overlay hidden">
     <div class="modal-content card" style="max-width: 360px; padding: 24px; text-align: center;">
       <div style="color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: center;">
-        <svg class="retro-icon" viewBox="0 0 16 16" width="40" height="40" fill="currentColor">
-          <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
+        <svg class="retro-icon" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <circle cx="12" cy="12" r="4.5"></circle>
+          <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle>
         </svg>
       </div>
       <h3 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; color: var(--text-main);">No Instagram Handle</h3>
@@ -1055,27 +1067,6 @@
         This user has not added an Instagram handle to their profile yet.
       </p>
       <button type="button" class="btn btn-primary btn-block" id="btn-close-no-ig">Got It</button>
-    </div>
-  </div>
-
-  <!-- Starred Climbers Modal -->
-  <div id="starred-climbers-modal" class="modal-overlay hidden">
-    <div class="modal-content card" style="max-width: 440px; width: 92%; max-height: 82vh; padding: 22px; text-align: left; display: flex; flex-direction: column;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 12px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <svg class="retro-icon" viewBox="0 0 16 16" width="20" height="20" fill="var(--primary-color)">
-            <path d="M8 1l2.3 4.7 5.2.8-3.8 3.7.9 5.2L8 13l-4.6 2.4.9-5.2L.5 6.5l5.2-.8z"/>
-          </svg>
-          <h3 style="font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--text-main); margin: 0; letter-spacing: 0.5px;">STARRED CLIMBERS</h3>
-        </div>
-        <button type="button" id="btn-close-starred-modal" class="btn-close" style="background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--text-muted); padding: 4px; line-height: 1;">✕</button>
-      </div>
-      <div id="starred-climbers-list" style="overflow-y: auto; flex: 1; min-height: 140px; max-height: 52vh; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">
-        <!-- Dynamically rendered list of unlocked users -->
-      </div>
-      <div style="margin-top: 16px; border-top: 2px solid var(--border-color); padding-top: 14px;">
-        <button type="button" class="btn btn-secondary btn-block" id="btn-done-starred-modal">Done</button>
-      </div>
     </div>
   </div>
 

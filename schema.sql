@@ -36,6 +36,7 @@ CREATE TABLE public.votes (
   voter_id uuid REFERENCES auth.users ON DELETE SET NULL,
   winner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   loser_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  voter_state text,
   created_at timestamp with time zone NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
@@ -265,6 +266,7 @@ CREATE OR REPLACE FUNCTION public.cast_vote(winner_id uuid, loser_id uuid)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   voter_id uuid;
+  v_voter_state text;
   r_w double precision;
   r_l double precision;
   e_w double precision;
@@ -281,6 +283,10 @@ BEGIN
   -- Ensure voter exists in auth.users before inserting FK; fallback to NULL if absent
   IF voter_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM auth.users WHERE id = voter_id) THEN
     voter_id := NULL;
+  END IF;
+
+  IF voter_id IS NOT NULL THEN
+    SELECT state INTO v_voter_state FROM public.profiles WHERE id = voter_id;
   END IF;
 
   -- Check if both profiles exist; if one was deleted, advance gracefully without crashing
@@ -304,10 +310,10 @@ BEGIN
   UPDATE public.profiles SET elo = COALESCE(elo, 1200.0) + k * (1.0 - e_w) WHERE id = winner_id;
   UPDATE public.profiles SET elo = COALESCE(elo, 1200.0) + k * (0.0 - e_l) WHERE id = loser_id;
   
-  -- Insert vote log
+  -- Insert vote log (including voter_state snapshot for regional voting insights)
   BEGIN
-    INSERT INTO public.votes (voter_id, winner_id, loser_id)
-    VALUES (voter_id, winner_id, loser_id);
+    INSERT INTO public.votes (voter_id, winner_id, loser_id, voter_state)
+    VALUES (voter_id, winner_id, loser_id, v_voter_state);
   EXCEPTION WHEN OTHERS THEN
     -- If duplicate or FK edge case, do not fail transaction
     NULL;
@@ -493,18 +499,13 @@ CREATE POLICY "Users can delete themselves or creator can delete" ON public.club
     OR auth.uid() IN (SELECT c.created_by FROM public.clubs c WHERE c.id = club_id)
   );
 
--- Create a club (max 1 per user, requires 100 votes)
+-- Create a club (max 1 per user)
 CREATE OR REPLACE FUNCTION public.create_club(club_name text)
 RETURNS json LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   new_club public.clubs;
   caller_id uuid := auth.uid();
 BEGIN
-  -- Check if user has at least 100 votes
-  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = caller_id AND votes_cast >= 100) THEN
-    RAISE EXCEPTION 'You must have cast at least 100 votes to access Clubs.';
-  END IF;
-
   -- Check if user already created a club
   IF EXISTS (SELECT 1 FROM public.clubs WHERE created_by = caller_id) THEN
     RAISE EXCEPTION 'You have already created a club';
@@ -533,18 +534,13 @@ BEGIN
 END;
 $$;
 
--- Join a club by invite code (requires 100 votes)
+-- Join a club by invite code
 CREATE OR REPLACE FUNCTION public.join_club(invite_code text)
 RETURNS json LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   target_club public.clubs;
   caller_id uuid := auth.uid();
 BEGIN
-  -- Check if user has at least 100 votes
-  IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE id = caller_id AND votes_cast >= 100) THEN
-    RAISE EXCEPTION 'You must have cast at least 100 votes to access Clubs.';
-  END IF;
-
   -- Check if user is already in a club
   IF EXISTS (SELECT 1 FROM public.club_members WHERE user_id = caller_id) THEN
     RAISE EXCEPTION 'You must leave your current club before joining another';
@@ -1124,7 +1120,7 @@ CREATE OR REPLACE TRIGGER trigger_club_member_join
   EXECUTE FUNCTION public.on_club_member_join();
 
 
--- Helper function to record a starred profile view notification
+-- Helper function to record an Instagram profile view notification
 CREATE OR REPLACE FUNCTION public.notify_profile_star_view(target_user_id uuid, viewer_name text DEFAULT NULL)
 RETURNS void
 LANGUAGE plpgsql
@@ -1139,18 +1135,70 @@ BEGIN
   INSERT INTO public.notifications (user_id, title, message, type)
   VALUES (
     target_user_id,
-    'Starred Profile View!',
+    'Instagram Profile View!',
     COALESCE(NULLIF(viewer_name, ''), 'Someone') || ' checked out your Instagram profile!',
-    'star_view'
+    'ig_view'
   );
 END;
 $$;
+
+-- Get aggregated regional vote statistics for the authenticated user
+-- Shows which regions vote the user most highly and least highly
+CREATE OR REPLACE FUNCTION public.get_regional_vote_stats()
+RETURNS TABLE (
+  region text,
+  wins bigint,
+  losses bigint,
+  total_votes bigint,
+  win_rate double precision
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+BEGIN
+  IF v_uid IS NULL THEN
+    RETURN;
+  END IF;
+
+  RETURN QUERY
+  WITH UserVotes AS (
+    SELECT
+      COALESCE(NULLIF(trim(v.voter_state), ''), NULLIF(trim(p.state), '')) AS voter_region,
+      (v.winner_id = v_uid) AS is_win
+    FROM public.votes v
+    LEFT JOIN public.profiles p ON p.id = v.voter_id
+    WHERE v.winner_id = v_uid OR v.loser_id = v_uid
+  )
+  SELECT
+    uv.voter_region AS region,
+    COUNT(*) FILTER (WHERE uv.is_win)::bigint AS wins,
+    COUNT(*) FILTER (WHERE NOT uv.is_win)::bigint AS losses,
+    COUNT(*)::bigint AS total_votes,
+    ROUND((COUNT(*) FILTER (WHERE uv.is_win)::numeric / COUNT(*)::numeric) * 100.0, 1)::double precision AS win_rate
+  FROM UserVotes uv
+  WHERE uv.voter_region IS NOT NULL
+    AND uv.voter_region <> ''
+    AND uv.voter_region <> 'Unknown'
+    AND uv.voter_region <> 'Unknown State'
+  GROUP BY uv.voter_region
+  ORDER BY win_rate DESC, wins DESC, total_votes DESC;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.get_regional_vote_stats() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_regional_vote_stats() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_regional_vote_stats() TO service_role;
 
 -- ========================================================
 -- High-Performance Indexes for Rapid Loading & Querying
 -- ========================================================
 CREATE INDEX IF NOT EXISTS idx_votes_voter_created ON public.votes (voter_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_votes_winner_loser ON public.votes (winner_id, loser_id);
+CREATE INDEX IF NOT EXISTS idx_votes_winner ON public.votes (winner_id);
+CREATE INDEX IF NOT EXISTS idx_votes_loser ON public.votes (loser_id);
 CREATE INDEX IF NOT EXISTS idx_profiles_elo ON public.profiles (elo DESC);
 CREATE INDEX IF NOT EXISTS idx_profiles_matchup ON public.profiles (gender, state) WHERE avatar_url IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_club_members_lookup ON public.club_members (club_id, user_id);
