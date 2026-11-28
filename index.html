@@ -43,7 +43,7 @@
             </svg>
           </div>
           <h1 class="brand-title">Climb</h1>
-          <p class="brand-subtitle" style="margin-bottom: 0;">Step up and make your way to the top.</p>
+          <p class="brand-subtitle" style="margin-bottom: 0;">Climb your way to the top.</p>
         </div>
 
         <div class="scroll-indicator-box" id="btn-scroll-down">
@@ -108,7 +108,7 @@
     <section id="screen-auth" class="screen">
       <div class="card auth-card">
         <h1 class="brand-title">Climb</h1>
-        <p class="brand-subtitle">Step up and make your way to the top.</p>
+        <p class="brand-subtitle">Climb your way to the top.</p>
 
         <!-- Step 0: Welcome Screen (Log In / Sign Up Selector) -->
         <div id="auth-step-welcome">
@@ -206,7 +206,34 @@
             <button type="button" class="btn btn-primary btn-block" id="btn-next-step-1">Next</button>
           </div>
 
-          <!-- Step 2: Region -->
+          <!-- Step 2: Instagram (Optional) -->
+          <div id="reg-step-instagram" class="wizard-step hidden">
+            <div style="display: flex; justify-content: center; margin-bottom: 10px; color: var(--primary-color);">
+              <svg class="retro-icon" viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <circle cx="12" cy="12" r="4.5"></circle>
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </div>
+            <h2 class="section-title" style="text-align: center;">Add Your Instagram</h2>
+            <p class="section-desc" style="text-align: center;">Optional — lets other players check out your Instagram from Climb.</p>
+            <div class="input-group">
+              <label for="input-reg-instagram">Instagram Handle</label>
+              <div style="display: flex; align-items: center; border: 2px solid var(--border-color); background-color: var(--bg-primary); border-radius: var(--radius-md); width: 100%;">
+                <span style="padding-left: 12px; font-family: var(--font-display); font-weight: bold; color: var(--primary-color); font-size: 1.05rem; user-select: none;">@</span>
+                <input type="text" id="input-reg-instagram" placeholder="yourusername" autocomplete="off"
+                  style="width: 100%; padding: 12px 12px 12px 4px; border: none; background: transparent; color: var(--text-main); font-family: var(--font-body); font-size: 1rem; outline: none;">
+              </div>
+              <p class="input-hint" style="margin-top: 6px;">You can skip for now or change it anytime later.</p>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+              <button type="button" class="btn btn-secondary" style="flex: 1;" id="btn-prev-step-ig">Back</button>
+              <button type="button" class="btn btn-primary" style="flex: 1;" id="btn-next-step-ig">Skip</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Region -->
           <div id="reg-step-2" class="wizard-step hidden">
             <h2 class="section-title" style="text-align: center;">Where are you?</h2>
             <p class="section-desc" style="text-align: center;">Select your region to compete on the Region leaderboard.
@@ -580,7 +607,6 @@
           <div class="card" style="padding: 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <span style="font-family: var(--font-display); font-weight: 800; font-size: 0.85rem; color: var(--primary-color); letter-spacing: 1px; text-transform: uppercase;">Personal Grade</span>
-              <span style="font-family: var(--font-display); font-weight: 700; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Out of 100</span>
             </div>
             <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px;">
               <div style="display: flex; align-items: baseline; gap: 6px;">
@@ -628,8 +654,7 @@
             <h3 style="font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px 0;">Regional Vote Insights</h3>
             <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px 0;">Which regions vote you most highly and least highly</p>
 
-            <div id="regional-highlights-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;"></div>
-            <div id="regional-breakdown-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            <div id="regional-highlights-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
           </div>
 
           <!-- Instagram Handle Card -->

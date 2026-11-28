@@ -699,6 +699,7 @@ function setupEventListeners() {
   document.getElementById('form-register').addEventListener('submit', async (e) => {
     e.preventDefault();
     const firstName = document.getElementById('input-first-name').value.trim();
+    const rawRegIg = (document.getElementById('input-reg-instagram')?.value || '').replace(/^@/, '').trim();
     const gender = document.getElementById('select-gender').value;
     const votePref = document.getElementById('select-vote-pref').value;
     const selectedState = document.getElementById('select-state').value;
@@ -742,17 +743,22 @@ function setupEventListeners() {
         .getPublicUrl(filePath);
 
       // 3. Update profile row with all new fields
+      const profileUpdatePayload = {
+        avatar_url: publicUrl,
+        first_name: firstName,
+        gender: gender,
+        vote_preference: votePref,
+        latitude: userCoordinates.lat,
+        longitude: userCoordinates.lng,
+        state: selectedState
+      };
+      if (rawRegIg) {
+        profileUpdatePayload.instagram_handle = rawRegIg;
+      }
+
       const { error: profileError } = await supabaseClient
         .from('profiles')
-        .update({
-          avatar_url: publicUrl,
-          first_name: firstName,
-          gender: gender,
-          vote_preference: votePref,
-          latitude: userCoordinates.lat,
-          longitude: userCoordinates.lng,
-          state: selectedState
-        })
+        .update(profileUpdatePayload)
         .eq('id', currentUser.id);
 
       if (profileError) {
@@ -775,7 +781,16 @@ function setupEventListeners() {
     }
   });
 
-  // Registration Wizard Logic — 5 steps: Name, Region, Gender, Vote Pref, Photo
+  // Registration Wizard Logic — 6 steps: Name, Instagram, Region, Gender, Vote Pref, Photo
+  const regIgInput = document.getElementById('input-reg-instagram');
+  const nextStepIgBtn = document.getElementById('btn-next-step-ig');
+  if (regIgInput && nextStepIgBtn) {
+    regIgInput.addEventListener('input', () => {
+      const cleaned = regIgInput.value.replace(/^@/, '').trim();
+      nextStepIgBtn.innerText = cleaned.length > 0 ? 'Next' : 'Skip';
+    });
+  }
+
   document.getElementById('btn-next-step-1').addEventListener('click', () => {
     const fName = document.getElementById('input-first-name').value.trim();
     if (!fName) {
@@ -784,16 +799,36 @@ function setupEventListeners() {
     }
     document.getElementById('reg-step-1').classList.remove('wizard-active');
     document.getElementById('reg-step-1').classList.add('hidden');
-    document.getElementById('reg-step-2').classList.remove('hidden');
-    document.getElementById('reg-step-2').classList.add('wizard-active');
+    document.getElementById('reg-step-instagram').classList.remove('hidden');
+    document.getElementById('reg-step-instagram').classList.add('wizard-active');
     applyOnboardingRotations();
   });
+
+  if (document.getElementById('btn-prev-step-ig')) {
+    document.getElementById('btn-prev-step-ig').addEventListener('click', () => {
+      document.getElementById('reg-step-instagram').classList.remove('wizard-active');
+      document.getElementById('reg-step-instagram').classList.add('hidden');
+      document.getElementById('reg-step-1').classList.remove('hidden');
+      document.getElementById('reg-step-1').classList.add('wizard-active');
+      applyOnboardingRotations();
+    });
+  }
+
+  if (nextStepIgBtn) {
+    nextStepIgBtn.addEventListener('click', () => {
+      document.getElementById('reg-step-instagram').classList.remove('wizard-active');
+      document.getElementById('reg-step-instagram').classList.add('hidden');
+      document.getElementById('reg-step-2').classList.remove('hidden');
+      document.getElementById('reg-step-2').classList.add('wizard-active');
+      applyOnboardingRotations();
+    });
+  }
 
   document.getElementById('btn-prev-step-2').addEventListener('click', () => {
     document.getElementById('reg-step-2').classList.remove('wizard-active');
     document.getElementById('reg-step-2').classList.add('hidden');
-    document.getElementById('reg-step-1').classList.remove('hidden');
-    document.getElementById('reg-step-1').classList.add('wizard-active');
+    document.getElementById('reg-step-instagram').classList.remove('hidden');
+    document.getElementById('reg-step-instagram').classList.add('wizard-active');
     applyOnboardingRotations();
   });
 
@@ -918,7 +953,7 @@ function setupEventListeners() {
       const globalRank = document.getElementById('rank-val-global').innerText || '--';
       
       const shareTitle = `Climb Profile: ${firstName}`;
-      const shareText = `Check out ${firstName}'s profile on Climb! Personal Grade: ${eloGrade} (Global Rank: ${globalRank}). Join Climb to step up and make your way to the top!`;
+      const shareText = `Check out ${firstName}'s profile on Climb! Personal Grade: ${eloGrade} (Global Rank: ${globalRank}). Climb your way to the top!`;
       const shareUrl = 'https://climb.side-eye.xyz';
 
       const fullMessage = `${shareText}\n${shareUrl}`;
@@ -1857,20 +1892,20 @@ async function loadLeaderboard() {
       });
     }
 
-    // 3. Fetch user specific ranks to populate sticky footer
-    const { data: rankStats, error: statsError } = await supabaseClient.rpc('get_user_ranks', {
-      user_id_param: currentUser.id,
-      viewer_lat: userCoordinates.lat || 0,
-      viewer_lon: userCoordinates.lng || 0,
-      viewer_state: userState || 'Unknown State'
-    });
-
+    // 3. Fetch user specific ranks only for paid Personal Grade holders
     const stickyRow = document.getElementById('user-sticky-rank');
 
     if (!isFeatureUnlocked('grade_iap', currentProfile)) {
       if (stickyRow) stickyRow.classList.add('hidden');
       return;
     }
+
+    const { data: rankStats, error: statsError } = await supabaseClient.rpc('get_user_ranks', {
+      user_id_param: currentUser.id,
+      viewer_lat: userCoordinates.lat || 0,
+      viewer_lon: userCoordinates.lng || 0,
+      viewer_state: userState || 'Unknown State'
+    });
 
     const stats = (!statsError && rankStats && rankStats.length > 0) ? rankStats[0] : null;
     let displayRank = '--';
@@ -2015,8 +2050,7 @@ async function loadProfileData() {
 function renderRegionalVoteInsights(stats) {
   const winRateEl = document.getElementById('profile-win-rate');
   const highlightsGrid = document.getElementById('regional-highlights-grid');
-  const breakdownList = document.getElementById('regional-breakdown-list');
-  if (!highlightsGrid || !breakdownList) return;
+  if (!highlightsGrid) return;
 
   const totalVotes = stats.reduce((acc, s) => acc + (s.total_votes || 0), 0);
   const totalWins = stats.reduce((acc, s) => acc + (s.wins || 0), 0);
@@ -2026,10 +2060,10 @@ function renderRegionalVoteInsights(stats) {
   }
 
   if (!stats || stats.length === 0) {
-    highlightsGrid.innerHTML = '';
-    highlightsGrid.style.display = 'none';
-    breakdownList.innerHTML = `
-      <div style="text-align: center; padding: 20px 10px; color: var(--text-muted); font-size: 0.85rem;">
+    highlightsGrid.style.display = 'grid';
+    highlightsGrid.style.gridTemplateColumns = '1fr';
+    highlightsGrid.innerHTML = `
+      <div style="text-align: center; padding: 16px 10px; color: var(--text-muted); font-size: 0.85rem;">
         <div style="font-weight: bold; color: var(--text-main); margin-bottom: 4px;">No Regional Data Yet</div>
         As users across different regions vote on your photo, your highest and lowest voting regions will appear here.
       </div>`;
@@ -2046,6 +2080,8 @@ function renderRegionalVoteInsights(stats) {
   const lowRegion = stats.length >= 2
     ? [...lowPool].sort((a, b) => (a.win_rate - b.win_rate) || (b.losses - a.losses))[0]
     : null;
+
+  highlightsGrid.style.gridTemplateColumns = lowRegion ? '1fr 1fr' : '1fr';
 
   highlightsGrid.innerHTML = `
     <div style="padding: 12px; background: var(--bg-primary); border: 2px solid var(--success-color);">
@@ -2066,25 +2102,6 @@ function renderRegionalVoteInsights(stats) {
       </div>
     </div>` : ''}
   `;
-
-  breakdownList.innerHTML = stats.map(s => {
-    const pct = Math.min(100, Math.max(0, Math.round(s.win_rate)));
-    const barColor = pct >= 50 ? 'var(--success-color)' : 'var(--error-color)';
-    return `
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; font-size: 0.8rem;">
-          <span style="font-weight: 800; color: var(--text-main);">${s.region}</span>
-          <div style="display: flex; align-items: baseline; gap: 10px;">
-            <span style="font-size: 0.72rem; color: var(--text-muted);">${s.wins}W - ${s.losses}L</span>
-            <span style="font-family: var(--font-display); font-weight: 800; color: var(--accent-color); min-width: 36px; text-align: right;">${pct}%</span>
-          </div>
-        </div>
-        <div style="width: 100%; height: 8px; background: var(--bg-primary); border: 1px solid var(--border-color); overflow: hidden;">
-          <div style="width: ${Math.max(4, pct)}%; height: 100%; background: ${barColor}; opacity: 0.85;"></div>
-        </div>
-      </div>
-    `;
-  }).join('');
 }
 
 // --- Utilities ---

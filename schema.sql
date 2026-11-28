@@ -11,9 +11,8 @@ CREATE TABLE public.profiles (
   state text,
   elo double precision NOT NULL DEFAULT 1200.0,
   votes_cast integer NOT NULL DEFAULT 0,
-  bonus_steps integer NOT NULL DEFAULT 0,
-  steps_spent integer NOT NULL DEFAULT 0,
-  claimed_ig_bonus boolean DEFAULT false,
+  instagram_handle text,
+  unlocked_features text[] DEFAULT ARRAY[]::text[],
   created_at timestamp with time zone NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
@@ -142,7 +141,7 @@ BEGIN
   VALUES (
     new.id,
     'Welcome to Climb! 🧗',
-    'Step up, upload a photo, and make your way to the top. Happy climbing!',
+    'Upload a photo and climb your way to the top. Happy climbing!',
     'welcome'
   );
 
@@ -358,7 +357,7 @@ BEGIN
         AND (gender_filter = 'everyone' OR p.gender = gender_filter)
     )
     SELECT 
-      rp.id as user_id, rp.avatar_url, rp.state, rp.elo,
+      rp.id as user_id, rp.avatar_url, rp.state, NULL::double precision as elo,
       rp.g_rank as global_rank,
       rp.g_rank as relative_rank,
       rp.first_name,
@@ -378,7 +377,7 @@ BEGIN
         AND (gender_filter = 'everyone' OR p.gender = gender_filter)
     )
     SELECT 
-      rp.id as user_id, rp.avatar_url, rp.state, rp.elo,
+      rp.id as user_id, rp.avatar_url, rp.state, NULL::double precision as elo,
       rp.g_rank as global_rank,
       row_number() OVER (ORDER BY rp.g_rank ASC)::integer as relative_rank,
       rp.first_name,
@@ -392,7 +391,7 @@ END;
 $$;
 
 
--- 6. Get user specific rankings across categories (Live query)
+-- 6. Get user specific rankings across categories (Requires Personal Grade purchase)
 CREATE OR REPLACE FUNCTION public.get_user_ranks(
   user_id_param uuid,
   viewer_lat double precision,
@@ -407,7 +406,25 @@ RETURNS TABLE (
   total_state integer,
   total_neighborhood integer
 ) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_has_grade boolean := false;
 BEGIN
+  IF v_uid IS NULL OR v_uid <> user_id_param THEN
+    RETURN QUERY SELECT 0, 0, 0, 0, 0, 0;
+    RETURN;
+  END IF;
+
+  SELECT ('grade_iap' = ANY(COALESCE(p.unlocked_features, ARRAY[]::text[])))
+  INTO v_has_grade
+  FROM public.profiles p
+  WHERE p.id = v_uid;
+
+  IF NOT COALESCE(v_has_grade, false) THEN
+    RETURN QUERY SELECT 0, 0, 0, 0, 0, 0;
+    RETURN;
+  END IF;
+
   RETURN QUERY
   WITH RankedProfiles AS (
     SELECT 
@@ -735,7 +752,7 @@ BEGIN
     p.first_name,
     p.avatar_url,
     p.state,
-    p.elo,
+    NULL::double precision AS elo,
     ROW_NUMBER() OVER (ORDER BY p.elo DESC) AS relative_rank,
     p.instagram_handle
   FROM public.club_members cm
@@ -865,90 +882,8 @@ REVOKE EXECUTE ON FUNCTION public.get_matchup_region(uuid, text, text) FROM PUBL
 GRANT EXECUTE ON FUNCTION public.get_matchup_region(uuid, text, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_matchup_region(uuid, text, text) TO service_role;
 
--- Secure Instagram Unlock RPC (enforces 25 steps strictly on the server)
-CREATE OR REPLACE FUNCTION public.unlock_user_instagram(target_user_id uuid)
-RETURNS jsonb
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_voter_id uuid := auth.uid();
-  v_profile public.profiles%ROWTYPE;
-  v_avail integer;
-  v_target_handle text;
-  v_unlocked text[];
-BEGIN
-  IF v_voter_id IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
-
-  IF target_user_id = v_voter_id THEN
-    RAISE EXCEPTION 'Cannot unlock own profile';
-  END IF;
-
-  -- Lock caller profile row
-  SELECT * INTO v_profile
-  FROM public.profiles
-  WHERE id = v_voter_id
-  FOR UPDATE;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Profile not found';
-  END IF;
-
-  -- Get target user's Instagram handle
-  SELECT instagram_handle INTO v_target_handle
-  FROM public.profiles
-  WHERE id = target_user_id;
-
-  IF v_target_handle IS NULL OR trim(v_target_handle) = '' THEN
-    RAISE EXCEPTION 'This user has not attached an Instagram handle';
-  END IF;
-
-  v_unlocked := COALESCE(v_profile.unlocked_instagrams, ARRAY[]::text[]);
-
-  -- If already unlocked, return handle without charging
-  IF target_user_id::text = ANY(v_unlocked) THEN
-    RETURN jsonb_build_object(
-      'success', true,
-      'already_unlocked', true,
-      'instagram_handle', v_target_handle,
-      'steps_spent', v_profile.steps_spent
-    );
-  END IF;
-
-  -- Calculate true available steps on the server
-  v_avail := (
-    COALESCE(v_profile.votes_cast, 0)
-    + CASE WHEN COALESCE(v_profile.claimed_ig_bonus, false) THEN 50 ELSE 0 END
-    + COALESCE(v_profile.bonus_steps, 0)
-    - COALESCE(v_profile.steps_spent, 0)
-  );
-
-  IF v_avail < 25 THEN
-    RAISE EXCEPTION 'Insufficient steps. 25 steps required, you have %', v_avail;
-  END IF;
-
-  -- Deduct 25 steps and add target user to unlocked_instagrams
-  UPDATE public.profiles
-  SET 
-    steps_spent = COALESCE(steps_spent, 0) + 25,
-    unlocked_instagrams = array_append(v_unlocked, target_user_id::text)
-  WHERE id = v_voter_id;
-
-  RETURN jsonb_build_object(
-    'success', true,
-    'already_unlocked', false,
-    'instagram_handle', v_target_handle,
-    'steps_spent', COALESCE(v_profile.steps_spent, 0) + 25
-  );
-END;
-$$;
-
-REVOKE EXECUTE ON FUNCTION public.unlock_user_instagram(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.unlock_user_instagram(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.unlock_user_instagram(uuid) TO service_role;
+-- Instagram viewing is now open to all players (legacy steps paywall RPC removed)
+DROP FUNCTION IF EXISTS public.unlock_user_instagram(uuid);
 
 
 
@@ -1004,55 +939,41 @@ CREATE POLICY "Users can update their own notifications (mark as read)" ON publi
 CREATE POLICY "System can insert notifications" ON public.notifications
   FOR INSERT WITH CHECK (true);
 
--- ELO to Grade Converter Helper for triggers
+-- ELO to Grade Converter Helper (0-100 scale) for notifications
 CREATE OR REPLACE FUNCTION public.get_elo_grade(elo double precision)
 RETURNS text LANGUAGE plpgsql IMMUTABLE AS $$
+DECLARE
+  score integer;
 BEGIN
-  IF elo IS NULL THEN RETURN 'F'; END IF;
-  IF elo >= 1600 THEN RETURN 'A+'; END IF;
-  IF elo >= 1500 THEN RETURN 'A'; END IF;
-  IF elo >= 1400 THEN RETURN 'A-'; END IF;
-  IF elo >= 1300 THEN RETURN 'B+'; END IF;
-  IF elo >= 1200 THEN RETURN 'B'; END IF;
-  IF elo >= 1100 THEN RETURN 'B-'; END IF;
-  IF elo >= 1000 THEN RETURN 'C+'; END IF;
-  IF elo >= 900 THEN RETURN 'C'; END IF;
-  IF elo >= 800 THEN RETURN 'C-'; END IF;
-  IF elo >= 700 THEN RETURN 'D'; END IF;
-  RETURN 'F';
+  IF elo IS NULL THEN RETURN '--'; END IF;
+  score := LEAST(100, GREATEST(1, ROUND(80.0 + (elo - 1200.0) * 0.04)::integer));
+  RETURN score::text || '/100';
 END;
 $$;
 
--- Trigger to notify on grade promotion
+-- Trigger to notify on grade promotion (only for Personal Grade purchasers)
 CREATE OR REPLACE FUNCTION public.on_profile_elo_update()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
-  old_grade text;
-  new_grade text;
+  old_score integer;
+  new_score integer;
 BEGIN
   BEGIN
-    old_grade := public.get_elo_grade(OLD.elo);
-    new_grade := public.get_elo_grade(NEW.elo);
-    
-    IF old_grade <> new_grade THEN
-      DECLARE
-        old_rank int;
-        new_rank int;
-        grade_ranks text[] := ARRAY['F', 'D', 'C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A', 'A+'];
-      BEGIN
-        old_rank := array_position(grade_ranks, old_grade);
-        new_rank := array_position(grade_ranks, new_grade);
-        
-        IF new_rank > old_rank THEN
-          INSERT INTO public.notifications (user_id, title, message, type)
-          VALUES (
-            NEW.id,
-            'Grade Promoted! 📈',
-            'Congratulations! You just climbed to a new grade: ' || new_grade || '! Keep it up!',
-            'grade_up'
-          );
-        END IF;
-      END;
+    IF NOT ('grade_iap' = ANY(COALESCE(NEW.unlocked_features, ARRAY[]::text[]))) THEN
+      RETURN NEW;
+    END IF;
+
+    old_score := LEAST(100, GREATEST(1, ROUND(80.0 + (COALESCE(OLD.elo, 1200.0) - 1200.0) * 0.04)::integer));
+    new_score := LEAST(100, GREATEST(1, ROUND(80.0 + (COALESCE(NEW.elo, 1200.0) - 1200.0) * 0.04)::integer));
+
+    IF new_score > old_score THEN
+      INSERT INTO public.notifications (user_id, title, message, type)
+      VALUES (
+        NEW.id,
+        'Personal Grade Up! 📈',
+        'Your Personal Grade just rose to ' || new_score::text || '/100! Keep climbing!',
+        'grade_up'
+      );
     END IF;
   EXCEPTION WHEN OTHERS THEN
     -- Notification issues should NEVER abort profile or voting operations
@@ -1158,8 +1079,18 @@ SET search_path = public
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
+  v_has_grade boolean := false;
 BEGIN
   IF v_uid IS NULL THEN
+    RETURN;
+  END IF;
+
+  SELECT ('grade_iap' = ANY(COALESCE(p.unlocked_features, ARRAY[]::text[])))
+  INTO v_has_grade
+  FROM public.profiles p
+  WHERE p.id = v_uid;
+
+  IF NOT COALESCE(v_has_grade, false) THEN
     RETURN;
   END IF;
 
