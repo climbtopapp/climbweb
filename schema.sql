@@ -27,7 +27,7 @@ CREATE POLICY "Users can insert their own profile" ON public.profiles
   FOR INSERT WITH CHECK (auth.uid() = id);
 
 CREATE POLICY "Users can update their own profile" ON public.profiles
-  FOR UPDATE USING (auth.uid() = id);
+  FOR UPDATE USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
 
 -- Create Votes Table
 CREATE TABLE public.votes (
@@ -1136,6 +1136,41 @@ CREATE INDEX IF NOT EXISTS idx_club_members_lookup ON public.club_members (club_
 CREATE INDEX IF NOT EXISTS idx_club_members_user ON public.club_members (user_id);
 CREATE INDEX IF NOT EXISTS idx_blocks_lookup ON public.blocks (blocker_id, blocked_id);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON public.notifications (user_id, created_at DESC);
+
+-- ========================================================
+-- Storage Bucket & RLS Policies for Profile Avatars
+-- ========================================================
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('avatars', 'avatars', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+CREATE POLICY "Avatar images are publicly accessible" ON storage.objects
+  FOR SELECT USING (bucket_id = 'avatars');
+
+CREATE POLICY "Users can upload their own avatar" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND lower((storage.foldername(name))[1]) = lower(auth.uid()::text)
+  );
+
+CREATE POLICY "Users can update their own avatar" ON storage.objects
+  FOR UPDATE TO authenticated
+  USING (
+    bucket_id = 'avatars'
+    AND lower((storage.foldername(name))[1]) = lower(auth.uid()::text)
+  )
+  WITH CHECK (
+    bucket_id = 'avatars'
+    AND lower((storage.foldername(name))[1]) = lower(auth.uid()::text)
+  );
+
+CREATE POLICY "Users can delete their own avatar" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (
+    bucket_id = 'avatars'
+    AND lower((storage.foldername(name))[1]) = lower(auth.uid()::text)
+  );
 
 
 
