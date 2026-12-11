@@ -89,12 +89,12 @@ async function sendProfileViewNotification(targetUserId) {
   }
 }
 
+let pendingIgViewHandle = null;
+
 function showIgViewModal(cleanHandle, targetUserId = null) {
+  pendingIgViewHandle = (cleanHandle || '').replace(/^@/, '').trim();
   const modal = document.getElementById('ig-view-modal');
-  const handleEl = document.getElementById('ig-view-handle');
-  if (handleEl) handleEl.innerText = `@${cleanHandle.replace(/^@/, '')}`;
   if (modal) {
-    modal.dataset.handle = cleanHandle.replace(/^@/, '');
     modal.classList.remove('hidden');
   }
   if (targetUserId) {
@@ -979,13 +979,18 @@ function setupEventListeners() {
   if (btnShareProfile) {
     btnShareProfile.addEventListener('click', async () => {
       if (!currentProfile) return;
-      
+
       const firstName = currentProfile.first_name || 'A climber';
-      const eloGrade = eloToGrade(currentProfile.elo);
-      const globalRank = document.getElementById('rank-val-global').innerText || '--';
-      
+      const hasGradeAccess = isFeatureUnlocked('grade_iap', currentProfile);
       const shareTitle = `Climb Profile: ${firstName}`;
-      const shareText = `Check out ${firstName}'s profile on Climb! Personal Grade: ${eloGrade} (Global Rank: ${globalRank}). Climb your way to the top!`;
+      let shareText;
+      if (hasGradeAccess) {
+        const eloGrade = eloToGrade(currentProfile.elo);
+        const globalRank = document.getElementById('rank-val-global')?.innerText || '--';
+        shareText = `Check out ${firstName}'s profile on Climb! Personal Grade: ${eloGrade} (Global Rank: ${globalRank}). Climb your way to the top!`;
+      } else {
+        shareText = `Check out ${firstName} on Climb! Climb your way to the top!`;
+      }
       const shareUrl = 'https://climb.side-eye.xyz';
 
       const fullMessage = `${shareText}\n${shareUrl}`;
@@ -1004,7 +1009,7 @@ function setupEventListeners() {
         // Fallback: copy to clipboard
         try {
           await navigator.clipboard.writeText(fullMessage);
-          showToast('Profile link & stats copied to clipboard!', 'success');
+          showToast('Profile link copied to clipboard!', 'success');
         } catch (err) {
           console.error('Failed to copy profile link:', err);
           showToast('Failed to copy link. Please copy URL manually.', 'error');
@@ -1016,13 +1021,6 @@ function setupEventListeners() {
   if (btnCloseSettings) {
     btnCloseSettings.addEventListener('click', () => {
       settingsModal.classList.add('hidden');
-    });
-  }
-  const btnSaveProfileIg = document.getElementById('btn-save-profile-ig');
-  if (btnSaveProfileIg) {
-    btnSaveProfileIg.addEventListener('click', async () => {
-      const val = document.getElementById('input-profile-ig').value.trim();
-      await saveInstagramHandle(val);
     });
   }
   
@@ -1422,15 +1420,17 @@ function setupEventListeners() {
 
   if (btnCancelIgView) {
     btnCancelIgView.addEventListener('click', () => {
+      pendingIgViewHandle = null;
       if (igViewModal) igViewModal.classList.add('hidden');
     });
   }
 
   if (btnConfirmIgView) {
     btnConfirmIgView.addEventListener('click', () => {
-      const handle = igViewModal.dataset.handle;
+      const handle = pendingIgViewHandle;
+      pendingIgViewHandle = null;
       if (handle) {
-        window.open(`https://instagram.com/${handle}`, '_blank');
+        window.open(`https://instagram.com/${handle}`, '_blank', 'noopener');
       }
       if (igViewModal) igViewModal.classList.add('hidden');
     });
@@ -2010,11 +2010,6 @@ async function loadProfileData() {
     const displayName = profile.first_name || maskEmail(profile.email);
     document.getElementById('profile-avatar').src = profile.avatar_url || DEFAULT_AVATAR;
     document.getElementById('profile-email-display').innerText = displayName;
-
-    const profileIgInput = document.getElementById('input-profile-ig');
-    if (profileIgInput) {
-      profileIgInput.value = profile.instagram_handle ? profile.instagram_handle.replace(/^@/, '') : '';
-    }
 
     const paywallEl = document.getElementById('profile-paywall-view');
     const dashboardEl = document.getElementById('profile-unlocked-dashboard');
