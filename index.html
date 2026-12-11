@@ -108,7 +108,6 @@
     <section id="screen-auth" class="screen">
       <div class="card auth-card">
         <h1 class="brand-title">Climb</h1>
-        <p class="brand-subtitle">Climb your way to the top.</p>
 
         <!-- Step 0: Welcome Screen (Log In / Sign Up Selector) -->
         <div id="auth-step-welcome">
@@ -200,8 +199,6 @@
             <div class="input-group">
               <label for="input-first-name">First Name</label>
               <input type="text" id="input-first-name" placeholder="Your first name" required>
-              <p class="input-hint" style="color: var(--text-main); font-weight: 500; margin-top: 6px;">Your first name
-                will be public.</p>
             </div>
             <button type="button" class="btn btn-primary btn-block" id="btn-next-step-1">Next</button>
           </div>
@@ -354,9 +351,6 @@
               <input type="file" id="input-avatar" accept="image/*" class="hidden">
               <label for="input-avatar" class="btn btn-secondary btn-sm"
                 style="display: inline-block; margin-bottom: 10px;">Choose Photo</label>
-              <p class="input-hint">Your photo will be cropped and compressed.</p>
-              <p class="input-hint" style="color: var(--error-color); font-weight: 700; margin-top: 6px;">Required: A
-                photo of your face. It will be public and voted on by others.</p>
             </div>
             <div style="display: flex; gap: 10px; margin-top: 20px;">
               <button type="button" class="btn btn-secondary" style="flex: 1;" id="btn-prev-step-5">Back</button>
@@ -489,7 +483,6 @@
     <section id="screen-leaderboard" class="screen">
       <header class="app-header">
         <h1 class="brand-title-sm">Summit</h1>
-        <p class="header-desc">Rankings update every hour</p>
       </header>
 
       <!-- Tabs -->
@@ -540,7 +533,6 @@
             <img id="profile-avatar" src="" alt="My Photo" style="width: 54px; height: 54px; object-fit: cover; border: 2px solid var(--border-color); background: var(--bg-primary); flex-shrink: 0;">
             <div style="min-width: 0;">
               <h3 id="profile-email-display" style="margin: 0; font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">--</h3>
-              <p id="profile-location-display" class="input-hint" style="margin: 2px 0 0 0; font-size: 0.8rem;">Region: --</p>
             </div>
           </div>
           <button id="btn-settings" class="btn btn-secondary btn-sm"
@@ -602,7 +594,7 @@
         </div>
 
         <!-- Unlocked Dashboard -->
-        <div id="profile-unlocked-dashboard" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+        <div id="profile-unlocked-dashboard" class="hidden" style="display: none; flex-direction: column; gap: 16px;">
           <!-- Personal Grade Hero -->
           <div class="card" style="padding: 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -651,8 +643,7 @@
 
           <!-- Regional Vote Insights -->
           <div class="card" style="padding: 20px; border: 3px solid var(--border-color); background-color: var(--bg-secondary);">
-            <h3 style="font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 4px 0;">Regional Vote Insights</h3>
-            <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 14px 0;">Which regions vote you most highly and least highly</p>
+            <h3 style="font-family: var(--font-display); font-weight: 800; font-size: 0.95rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 1px; margin: 0 0 14px 0;">Regional Vote Insights</h3>
 
             <div id="regional-highlights-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;"></div>
           </div>
@@ -820,7 +811,6 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block" id="btn-save-settings">Save Changes</button>
         <a href="mailto:anything@vexaiulkoo.resend.app?subject=Climb%20App%20Support"
           class="btn btn-secondary btn-block"
           style="margin-top: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; border-color: var(--border-color); color: var(--text-main);">Contact
@@ -837,6 +827,10 @@
           style="color: #ff4d4d; font-size: 0.85rem;">Delete Account</button>
         <p class="input-hint" style="text-align: center; margin-top: 6px;">This will permanently delete your account and
           all data.</p>
+      </div>
+      <div id="settings-save-footer" class="hidden"
+        style="position: sticky; bottom: -20px; margin: 16px -20px -20px -20px; padding: 12px 20px; background: var(--bg-secondary); border-top: 2px solid var(--border-color); z-index: 10;">
+        <button type="submit" form="form-settings" class="btn btn-primary btn-block" id="btn-save-settings">Save Changes</button>
       </div>
     </div>
   </div>

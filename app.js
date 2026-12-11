@@ -910,7 +910,36 @@ function setupEventListeners() {
   const btnSettings = document.getElementById('btn-settings');
   const btnCloseSettings = document.getElementById('btn-close-settings');
   const formSettings = document.getElementById('form-settings');
-  
+  const settingsSaveFooter = document.getElementById('settings-save-footer');
+  let settingsInitialSnapshot = { name: '', ig: '', votePref: 'everyone', state: '' };
+
+  function getCurrentSettingsValues() {
+    const name = (document.getElementById('input-settings-name')?.value || '').trim();
+    const ig = (document.getElementById('input-settings-ig')?.value || '').replace(/^@/, '').trim();
+    const votePref = document.getElementById('select-settings-vote-pref')?.value || 'everyone';
+    const state = document.getElementById('select-settings-state')?.value || '';
+    return { name, ig, votePref, state };
+  }
+
+  function updateSettingsSaveVisibility() {
+    if (!settingsSaveFooter) return;
+    const curr = getCurrentSettingsValues();
+    const dirty = curr.name !== settingsInitialSnapshot.name
+      || curr.ig !== settingsInitialSnapshot.ig
+      || curr.votePref !== settingsInitialSnapshot.votePref
+      || curr.state !== settingsInitialSnapshot.state;
+    settingsSaveFooter.classList.toggle('hidden', !dirty);
+  }
+
+  ['input-settings-name', 'input-settings-ig', 'input-settings-state-search'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateSettingsSaveVisibility);
+  });
+  ['select-settings-vote-pref', 'select-settings-state'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', updateSettingsSaveVisibility);
+  });
+
   if (btnSettings) {
     btnSettings.addEventListener('click', () => {
       if (!currentProfile) return;
@@ -924,7 +953,10 @@ function setupEventListeners() {
 
       const igInput = document.getElementById('input-settings-ig');
       if (igInput) igInput.value = (currentProfile.instagram_handle || '').replace(/^@/, '');
-      
+
+      settingsInitialSnapshot = getCurrentSettingsValues();
+      updateSettingsSaveVisibility();
+
       settingsModal.classList.remove('hidden');
     });
   }
@@ -1044,6 +1076,8 @@ function setupEventListeners() {
         userCoordinates.lng = newLng;
         
         await loadProfileData();
+        settingsInitialSnapshot = getCurrentSettingsValues();
+        updateSettingsSaveVisibility();
         settingsModal.classList.add('hidden');
         showToast('Settings saved successfully!', 'success');
         
@@ -1976,7 +2010,6 @@ async function loadProfileData() {
     const displayName = profile.first_name || maskEmail(profile.email);
     document.getElementById('profile-avatar').src = profile.avatar_url || DEFAULT_AVATAR;
     document.getElementById('profile-email-display').innerText = displayName;
-    document.getElementById('profile-location-display').innerText = `Region: ${profile.state || 'Unknown'}`;
 
     const profileIgInput = document.getElementById('input-profile-ig');
     if (profileIgInput) {
@@ -2609,6 +2642,7 @@ function setupCityCombobox(containerId, inputId, hiddenId, optionsId) {
       option.addEventListener("click", () => {
         hiddenEl.value = city.name;
         inputEl.value = city.name;
+        hiddenEl.dispatchEvent(new Event("change"));
         
         // Update user state and coordinates if this is registration
         if (hiddenEl.id === "select-state") {
@@ -2643,12 +2677,14 @@ function setupCityCombobox(containerId, inputId, hiddenId, optionsId) {
     const matchesExact = CITIES.some(c => c.name.toLowerCase() === inputEl.value.trim().toLowerCase());
     if (!matchesExact) {
       hiddenEl.value = "";
+      hiddenEl.dispatchEvent(new Event("change"));
       if (hiddenEl.id === "select-state") {
         checkRegistrationSubmittable();
       }
     } else {
       const matchedCity = CITIES.find(c => c.name.toLowerCase() === inputEl.value.trim().toLowerCase());
       hiddenEl.value = matchedCity.name;
+      hiddenEl.dispatchEvent(new Event("change"));
       if (hiddenEl.id === "select-state") {
         userState = matchedCity.name;
         userCoordinates.lat = matchedCity.lat;
